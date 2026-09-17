@@ -16,27 +16,25 @@
 <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
 
 <nav class="panel" aria-label="Site menu">
-  <label for="nav-toggle" class="icon panel__close" aria-label="Close menu">
-    <span class="icon__box" aria-hidden="true"><i></i><i></i><i></i></span>
-  </label>
   <ul class="panel__links">
-    <li><a href="/about/">About &amp; Contact</a></li>
+    <li><a href="/" aria-current="page">Life</a></li>
+    <li><a href="/collections/10-friends/">10 Friends</a></li>
+
+    <li class="panel__about"><a href="/about/">About &amp; Contact</a></li>
   </ul>
 </nav>
 
 <header class="bar">
   <label for="nav-toggle" class="icon burger" aria-label="Open menu">
-    <span class="icon__box" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="icon__box" aria-hidden="true"><svg class="lucide icon__glyph icon__glyph--menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></svg><svg class="lucide icon__glyph icon__glyph--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span>
   </label>
 
   
   <a class="bar__title nav-index" href="/#p-031">Martin McKenna<br class="title-break"> Photography</a>
 
-  <a class="bar__link" href="/about/">About &amp; Contact</a>
-
   <div class="pager">
     <a class="pager__step" href="/collections/life/2/" rel="prev">
-      <svg class="pager__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <svg class="lucide pager__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       <span class="pager__word">Prev</span>
       <span class="sr-only">Previous photograph</span>
     </a>
@@ -46,7 +44,7 @@
     <a class="pager__step" href="/collections/life/4/" rel="next">
       <span class="pager__word">Next</span>
       <span class="sr-only">Next photograph</span>
-      <svg class="pager__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      <svg class="lucide pager__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
     </a>
   </div>
 </header>
@@ -57,15 +55,15 @@
     <div class="shot">
       <picture>
       <source type="image/avif" sizes="min(100vw, calc((100vh - 128px) * 1.000))"
-        srcset="/img/p-031-400.avif 400w, /img/p-031-800.avif 800w, /img/p-031-1600.avif 1600w">
+        srcset="/img/p-031-400.avif 400w, /img/p-031-800.avif 800w, /img/p-031-1600.avif 1600w, /img/p-031-3024.avif 3024w">
       <source type="image/webp" sizes="min(100vw, calc((100vh - 128px) * 1.000))"
-        srcset="/img/p-031-400.webp 400w, /img/p-031-800.webp 800w, /img/p-031-1600.webp 1600w">
-        <img class="plate" src="/img/p-031-1600.jpg"
+        srcset="/img/p-031-400.webp 400w, /img/p-031-800.webp 800w, /img/p-031-1600.webp 1600w, /img/p-031-3024.webp 3024w">
+        <img class="plate" src="/img/p-031-3024.jpg"
           sizes="min(100vw, calc((100vh - 128px) * 1.000))"
-          srcset="/img/p-031-400.jpg 400w, /img/p-031-800.jpg 800w, /img/p-031-1600.jpg 1600w"
-          width="1600" height="1600"
+          srcset="/img/p-031-400.jpg 400w, /img/p-031-800.jpg 800w, /img/p-031-1600.jpg 1600w, /img/p-031-3024.jpg 3024w"
+          width="3024" height="3024"
           fetchpriority="high" decoding="async"
-          style="view-transition-name: photo-p-031; --nat-w: 1600; --nat-h: 1600"
+          style="view-transition-name: photo-p-031; --nat-w: 3024; --nat-h: 3024"
           alt="A person in a dark jacket and orange hat walking away through marram grass on a dune top, the sea and a bright, cloudy sky beyond.">
       </picture>
       <a class="zone zone--prev" href="/collections/life/2/" tabindex="-1" aria-hidden="true"></a>

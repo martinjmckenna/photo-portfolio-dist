@@ -3,9 +3,10 @@
    HTML + CSS only. No JavaScript, no build step, no icon font.
 
    Type is deliberately uniform: one size (--type), one colour (--ink), and
-   one weight everywhere except the site title, which is the only bold thing
-   on the page. Emphasis comes from opacity on hover, never from a second
-   colour or weight.
+   one weight (--weight-body) everywhere except the site title, which is the
+   only bold thing on the page, and the pager, which is set a step smaller.
+   Emphasis comes from opacity on hover, never from a second colour or
+   weight.
    ========================================================= */
 
 :root {
@@ -13,22 +14,30 @@
      wherever variable fonts are supported; the static Inter is the fallback.
      'liga'/'calt' are switched on explicitly — Chrome otherwise drops them. */
   font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-feature-settings: 'liga' 1, 'calt' 1;
+  /* ss03 is Inter's round quotes and commas — the curved forms in place of
+     the default straight-sided ones. */
+  font-feature-settings: 'liga' 1, 'calt' 1, 'ss03' 1;
 
   --ink:        #000;      /* the only text colour on the site */
   --paper:      #fbfaf8;   /* page background */
   --bar-bg:     #fbfaf8;
   --rule:       #e3e0da;   /* hairline on the panel's edge */
 
-  --type:       14px;      /* the only text size on the site */
+  --type:       16px;      /* the text size everywhere but the pager */
+  --weight-body: 500;      /* body copy is set a shade above regular */
+
+  /* Prev / Next and the counter: uppercase, set a size down from the text
+     around it, standing in for small caps. The weight stays with the body,
+     so the pager reads as the same voice spoken smaller. */
+  --type-pager: 14px;
+  --weight-pager: var(--weight-body);
 
   /* The menu icon. One set of numbers drives both the hamburger in the bar
      and the close icon in the panel, so the two are the same size and land
      on exactly the same spot — the icon reads as one thing changing shape,
      not two things swapping. */
   --icon-size:  30px;                                  /* hit area */
-  --icon-w:     20px;                                  /* line length */
-  --icon-h:     14px;                                  /* across all three */
+  --icon-glyph: 22px;                                  /* the drawing itself */
   --icon-x:     calc(var(--gutter) - 6px);             /* from the page edge */
   --icon-y:     calc((var(--bar-h) - var(--icon-size)) / 2);
 
@@ -42,7 +51,15 @@
 
   --bar-h:      64px;      /* desktop bar height */
   --gutter:     28px;      /* horizontal page gutter */
+  --bar-gap:    16px;      /* burger to title */
+
+  /* Where the title starts, and so where the panel's links start: the
+     gutter, the burger's own width (less the optical -6px it is pulled by),
+     then the gap. Derived rather than typed, so moving the gutter or the
+     icon keeps the panel aligned with the title above it. */
+  --nav-inset:  calc(var(--gutter) + var(--icon-size) - 6px + var(--bar-gap));
   --arrow:      20px;      /* one arrow size at every breakpoint */
+  --icon-stroke: 1.5;      /* the weight of every Lucide line on the site */
 
   /* Breathing room around the photograph. These are what stop the image
      from naively filling the viewport: the frame is the space that is left
@@ -99,7 +116,7 @@ body {
   color: var(--ink);
   font-family: inherit;
   font-size: var(--type);
-  font-weight: 400;
+  font-weight: var(--weight-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -114,13 +131,23 @@ a { color: inherit; text-decoration: none; }
 
 /* Visible focus ring for keyboard users. The hidden checkbox is what the
    keyboard actually lands on, so its focus is drawn on the burger it drives
-   (and on the close button once the panel is open). */
+   — which is also the close button, since the burger never leaves. */
 a:focus-visible,
-.nav-toggle:focus-visible ~ .bar .burger,
-.nav-toggle:focus-visible ~ .panel .panel__close {
+.nav-toggle:focus-visible ~ .bar .burger {
   outline: 2px solid currentColor;
   outline-offset: 4px;
   border-radius: 2px;
+}
+
+/* Every icon on the site is a Lucide glyph inlined at build time from
+   icons/. They ship strokeless and colourless so the weight and the colour
+   are decided here, once, rather than baked into each file. */
+.lucide {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------------------------------------------------------
@@ -130,40 +157,34 @@ a:focus-visible,
 .bar {
   position: sticky;
   top: 0;
-  z-index: 30;
+  /* Above the panel and its scrim: the panel opens underneath the bar, and
+     the burger has to stay lit and clickable while it is open. */
+  z-index: 60;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: var(--bar-gap);
   height: var(--bar-h);
   padding: 0 var(--gutter);
   background: var(--bar-bg);
 }
 
+/* Title case, and so tracked normally: the open letter-spacing elsewhere on
+   the site is there to hold uppercase apart, and applied to mixed case it
+   only reads as loose. */
 .bar__title {
   font-size: var(--type);
   font-weight: 700;          /* the only bold on the page */
-  letter-spacing: .085em;
-  text-transform: uppercase;
+  letter-spacing: .01em;
   white-space: nowrap;
 }
 
 /* With a single colour, hover is signalled by opacity alone. */
 .bar__title:hover,
-.bar__link:hover,
 .pager__step:hover,
 .panel__links a:hover { opacity: .55; }
 
 /* The <br> only takes effect on mobile. */
 .title-break { display: none; }
-
-/* Pushed right, so it sits with the pager rather than beside the title. */
-.bar__link {
-  margin-left: auto;
-  font-size: var(--type);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 
 /* ---------------------------------------------------------
    Prev / counter / Next — pinned to the right
@@ -173,6 +194,8 @@ a:focus-visible,
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;    /* every link but the title lives in the panel now,
+                           so the pager alone holds the right-hand edge */
   margin-right: -12px;  /* let the last hit area hang into the gutter, so the
                            arrow itself still lines up with the page margin */
 }
@@ -186,7 +209,8 @@ a:focus-visible,
      for touch, and it makes the arrows easy to hit with a mouse too. */
   min-height: 44px;
   padding: 0 12px;
-  font-size: var(--type);
+  font-size: var(--type-pager);
+  font-weight: var(--weight-pager);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -194,11 +218,6 @@ a:focus-visible,
 .pager__arrow {
   width: var(--arrow); height: var(--arrow);
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Add aria-disabled="true" to an end-of-set arrow. */
@@ -211,7 +230,8 @@ a:focus-visible,
   margin: 0;
   min-width: 4.5ch;              /* stops the bar jittering as the number grows */
   text-align: center;
-  font-size: var(--type);
+  font-size: var(--type-pager);
+  font-weight: var(--weight-pager);
   letter-spacing: .08em;
   font-variant-numeric: tabular-nums;
 }
@@ -219,7 +239,7 @@ a:focus-visible,
 .pager__slash { margin: 0 .45em; opacity: .55; }
 
 /* ---------------------------------------------------------
-   The menu icon — three lines that fold into a cross
+   The menu icon — a burger that turns into a cross
    --------------------------------------------------------- */
 
 .nav-toggle {
@@ -230,7 +250,7 @@ a:focus-visible,
 }
 
 .icon {
-  display: none;               /* revealed in the mobile block below */
+  display: inline-flex;        /* at every width, not just mobile */
   align-items: center;
   justify-content: center;
   width: var(--icon-size);
@@ -242,50 +262,48 @@ a:focus-visible,
 .icon__box {
   position: relative;
   display: block;
-  width: var(--icon-w);
-  height: var(--icon-h);
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
 }
 
-.icon__box i {
+/* Both glyphs occupy the same square. Only their opacity and rotation
+   differ, so the swap is a turn rather than a cut. */
+.icon__glyph {
   position: absolute;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 1.5px;
-  background: currentColor;
+  height: 100%;
   transition: transform var(--speed) var(--ease), opacity var(--speed-fast) var(--ease);
 }
 
-.icon__box i:nth-child(1) { top: 0; }
-.icon__box i:nth-child(2) { top: calc(50% - .75px); }
-.icon__box i:nth-child(3) { bottom: 0; }
-
-/* Open: the outer two travel to the middle and cross, the third fades out.
-   Half the box height, less half a line, is exactly the centre line. */
-.nav-toggle:checked ~ .panel .icon__box i:nth-child(1) {
-  transform: translateY(calc(var(--icon-h) / 2 - .75px)) rotate(45deg);
-}
-.nav-toggle:checked ~ .panel .icon__box i:nth-child(2) { opacity: 0; }
-.nav-toggle:checked ~ .panel .icon__box i:nth-child(3) {
-  transform: translateY(calc(-1 * (var(--icon-h) / 2 - .75px))) rotate(-45deg);
+.icon__glyph--close {
+  opacity: 0;
+  transform: rotate(-45deg);
 }
 
-/* The burger sits in the bar's flex row; the close icon is pinned to the
-   same coordinates inside the panel that covers it. */
+/* Open: the burger turns away as the cross turns in, in place in the bar. */
+.nav-toggle:checked ~ .bar .icon__glyph--menu {
+  opacity: 0;
+  transform: rotate(45deg);
+}
+.nav-toggle:checked ~ .bar .icon__glyph--close {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pulled left by the optical overhang of its own hit area, so the lines —
+   not the box around them — line up with the page gutter. */
 .burger { margin-left: -6px; }
-
-.panel__close {
-  position: absolute;
-  left: var(--icon-x);
-  top: var(--icon-y);
-}
 
 /* ---------------------------------------------------------
    Slide-in panel + scrim
    --------------------------------------------------------- */
 
+/* Starts below the bar, so the bar is never dimmed and the burger stays
+   plainly readable as the way back out. */
 .scrim {
   position: fixed;
-  inset: 0;
+  inset: var(--bar-h) 0 0 0;
   z-index: 40;
   background: rgba(10, 11, 12, .45);
   opacity: 0;
@@ -293,12 +311,15 @@ a:focus-visible,
   transition: opacity var(--speed) var(--ease), visibility var(--speed) var(--ease);
 }
 
+/* Hangs from the underside of the bar rather than covering it. The width
+   is held to 320px so it stays a column on a wide screen, and to 80vw so it
+   never swallows a narrow one whole. */
 .panel {
   position: fixed;
-  top: 0; left: 0; bottom: 0;
+  top: var(--bar-h); left: 0; bottom: 0;
   z-index: 50;
-  width: min(80vw, 330px);
-  padding: calc(var(--icon-y) + var(--icon-size) + 30px) var(--gutter) var(--gutter);
+  width: min(80vw, 320px);
+  padding: 30px var(--gutter) var(--gutter) var(--nav-inset);
 
   background: var(--bar-bg);
   border-right: 1px solid var(--rule);
@@ -323,10 +344,12 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
 
 .panel__links li + li { margin-top: 22px; }
 
+/* About is not a collection, so it is set apart from the list above it. */
+.panel__links li.panel__about { margin-top: 34px; }
+
 .panel__links a {
   font-size: var(--type);
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  letter-spacing: .01em;
 }
 
 /* ---------------------------------------------------------
@@ -492,27 +515,18 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
   :root {
     --bar-h: 62px;
     --gutter: 18px;
+    --bar-gap: 14px;
     /* Matches the mobile .stage padding below: no top inset, half a bar
        beneath the image. */
     --frame-h: calc(100vh - var(--bar-h) * 1.5);
     --frame-h: calc(100svh - var(--bar-h) * 1.5);
   }
 
-  .bar { gap: 14px; }
-
-  .icon { display: inline-flex; }
-
   /* Two lines: "Martin McKenna" over "Photography". */
   .bar__title {
     line-height: 1.32;
-    letter-spacing: .075em;
   }
   .title-break { display: block; }
-
-  /* About & Contact lives in the panel on mobile, so the pager takes over
-     the job of holding the right-hand edge. */
-  .bar__link { display: none; }
-  .pager { margin-left: auto; }
 
   /* Arrows only: no words, no counter. The arrows themselves stay exactly
      the size they are on desktop — only the text around them goes. */
@@ -589,7 +603,7 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
 
   .panel,
   .scrim,
-  .icon__box i {
+  .icon__glyph {
     transition-duration: 1ms;
   }
 }
