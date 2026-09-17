@@ -8,9 +8,13 @@
    colour or weight.
    ========================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
-
 :root {
+  /* Inter is loaded from rsms.me (see the head macro). InterVariable is used
+     wherever variable fonts are supported; the static Inter is the fallback.
+     'liga'/'calt' are switched on explicitly — Chrome otherwise drops them. */
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-feature-settings: 'liga' 1, 'calt' 1;
+
   --ink:        #000;      /* the only text colour on the site */
   --paper:      #fbfaf8;   /* page background */
   --bar-bg:     #fbfaf8;
@@ -83,13 +87,17 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+@supports (font-variation-settings: normal) {
+  :root { font-family: InterVariable, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+}
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: inherit;
   font-size: var(--type);
   font-weight: 400;
   line-height: 1.5;
