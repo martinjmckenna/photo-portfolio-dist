@@ -10,10 +10,38 @@
 <link rel="stylesheet" href="/assets/styles.css">
 <meta name="robots" content="noindex">
 </head>
-<body class="notice">
-  <h1 class="site-title">Not found</h1>
-  <p>There is no photograph at this address.</p>
+<body>
+
+<input type="checkbox" id="nav-toggle" class="nav-toggle">
+
+<label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+
+<nav class="panel" aria-label="Site menu">
+  <label for="nav-toggle" class="icon panel__close" aria-label="Close menu">
+    <span class="icon__box" aria-hidden="true"><i></i><i></i><i></i></span>
+  </label>
+  <ul class="panel__links">
+    <li><a href="/about/">About &amp; Contact</a></li>
+  </ul>
+</nav>
+
+<header class="bar">
+  <label for="nav-toggle" class="icon burger" aria-label="Open menu">
+    <span class="icon__box" aria-hidden="true"><i></i><i></i><i></i></span>
+  </label>
+
   
-  <a href="/">Back to the index</a>
+  <a class="bar__title nav-index" href="/">Martin McKenna<br class="title-break"> Photography</a>
+
+  <a class="bar__link" href="/about/">About &amp; Contact</a>
+</header>
+
+<main class="stage">
+  <div class="prose">
+    <h1>Not found</h1>
+    <p>There is no photograph at this address.</p>
+    <p><a href="/">Back to the index</a></p>
+  </div>
+</main>
 </body>
 </html>

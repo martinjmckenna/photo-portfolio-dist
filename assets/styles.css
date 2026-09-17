@@ -1,340 +1,577 @@
-/* ---------------------------------------------------------------------------
-   Photography portfolio — single stylesheet for both page types.
+/* =========================================================
+   Martin McKenna Photography — site nav bar
+   HTML + CSS only. No JavaScript, no build step, no icon font.
 
-   Mobile-first: base rules target small viewports, anything larger is either a
-   min-width media query or a fluid mechanism that needs no query at all.
-   Monochrome only — black, white and greys, no colour anywhere.
-   --------------------------------------------------------------------------- */
+   Type is deliberately uniform: one size (--type), one colour (--ink), and
+   one weight everywhere except the site title, which is the only bold thing
+   on the page. Emphasis comes from opacity on hover, never from a second
+   colour or weight.
+   ========================================================= */
 
-/* --- Tokens --------------------------------------------------------------- */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
 
 :root {
-  /* Dark by default; photographs sit better against a near-black surround and
-     it is the more common convention for a gallery. Light mode below is a
-     straight inversion for anyone whose OS asks for it. */
-  color-scheme: dark light;
+  --ink:        #000;      /* the only text colour on the site */
+  --paper:      #fbfaf8;   /* page background */
+  --bar-bg:     #fbfaf8;
+  --rule:       #e3e0da;   /* hairline on the panel's edge */
 
-  --bg: #0c0c0c;
-  --bg-photo: #000;      /* the letterbox surround on the detail page */
-  --fg: #f2f2f2;
-  --fg-dim: #8f8f8f;
-  --rule: #262626;
-  --tile-bg: #1a1a1a;    /* shows through while an image is still loading */
+  --type:       14px;      /* the only text size on the site */
 
-  --page-pad: clamp(1rem, 3vw, 2rem);
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* The menu icon. One set of numbers drives both the hamburger in the bar
+     and the close icon in the panel, so the two are the same size and land
+     on exactly the same spot — the icon reads as one thing changing shape,
+     not two things swapping. */
+  --icon-size:  30px;                                  /* hit area */
+  --icon-w:     20px;                                  /* line length */
+  --icon-h:     14px;                                  /* across all three */
+  --icon-x:     calc(var(--gutter) - 6px);             /* from the page edge */
+  --icon-y:     calc((var(--bar-h) - var(--icon-size)) / 2);
+
+  /* Every duration on the site, in one place. Fast enough to feel like a
+     response rather than a wait; long enough to read as movement. */
+  --speed:      170ms;     /* the menu opening and closing */
+  --speed-fast: 100ms;     /* the middle line fading out */
+  --speed-page: 200ms;     /* one photograph giving way to the next */
+  --speed-root: 130ms;     /* everything around it */
+  --ease:       cubic-bezier(0.2, 0, 0, 1);
+
+  --bar-h:      64px;      /* desktop bar height */
+  --gutter:     28px;      /* horizontal page gutter */
+  --arrow:      20px;      /* one arrow size at every breakpoint */
+
+  /* Breathing room around the photograph. These are what stop the image
+     from naively filling the viewport: the frame is the space that is left
+     once they are subtracted, and the image is fitted inside it.
+     The photograph starts immediately under the bar — no gap at all — and
+     the space left beneath it is exactly the bar's own height, so the two
+     bands that top and tail the picture are the same measurement. */
+  --inset-x:    clamp(22px, 7vw, 140px);
+  /* How many device pixels one CSS pixel is worth. The image's ceiling is
+     its own pixel count divided by this, so a photograph is never drawn
+     larger than its real resolution — on a 2x display a 12MP frame stops at
+     half its pixel width in CSS px, which is 1:1 on the actual panel. */
+  --dpr: 1;
+
+  /* The height the photograph has to play with: the viewport, less the bar
+     at the top, less the matching top/bottom insets (the bottom one carries
+     the bar's height too — see .stage). Kept as a definite length, not a
+     percentage, because the image's width is derived from it. */
+  --frame-h:    calc(100vh - 2 * var(--bar-h));
+  --frame-h:    calc(100svh - 2 * var(--bar-h));
+
+  --gal-gutter: clamp(16px, 2.5vw, 40px);  /* page edge to the columns */
+  --gal-gap:    clamp(16px, 2vw, 32px);    /* between the pictures */
+
+  --cap-gap:    clamp(14px, 1.9vh, 24px);  /* image to caption */
+  --cap-w:      58ch;                      /* readable measure on desktop */
+  --cap-reserve: 4.6rem;   /* height held back for a short caption */
 }
 
-@media (prefers-color-scheme: light) {
+@media (min-resolution: 1.25dppx) { :root { --dpr: 1.5; } }
+@media (min-resolution: 1.75dppx) { :root { --dpr: 2;   } }
+@media (min-resolution: 2.75dppx) { :root { --dpr: 3;   } }
+
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #fbfbfb;
-    --bg-photo: #fff;
-    --fg: #111;
-    --fg-dim: #6b6b6b;
-    --rule: #e2e2e2;
-    --tile-bg: #ededed;
+    --ink:      #fff;
+    --paper:    #0f1011;
+    --bar-bg:   #0f1011;
+    --rule:     #24262a;
   }
 }
 
-/* --- Reset ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  /* The OS default stack, per the spec — no webfont is downloaded. */
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: var(--type);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-img {
-  display: block;
-  max-width: 100%;
+a { color: inherit; text-decoration: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
 }
 
-/* <picture> is only a wrapper for format negotiation and should never form a
-   box of its own — without this it sits between the layout container and the
-   <img> as an inline element, breaking percentage heights on the grid tile and
-   centring on the detail page. */
-picture {
-  display: contents;
-}
-
-/* `display: contents` above promotes the picture's children into whatever
-   layout the picture itself sat in — and that includes the <source> elements,
-   which the UA stylesheet does not hide. They render nothing, but they are
-   still boxes: in a grid they claim tracks of their own and push the photograph
-   out of the centre. Hiding them leaves the <img> as the only item. */
-picture > source {
-  display: none;
-}
-
-a {
-  color: inherit;
-}
-
-:focus-visible {
+/* Visible focus ring for keyboard users. The hidden checkbox is what the
+   keyboard actually lands on, so its focus is drawn on the burger it drives
+   (and on the close button once the panel is open). */
+a:focus-visible,
+.nav-toggle:focus-visible ~ .bar .burger,
+.nav-toggle:focus-visible ~ .panel .panel__close {
   outline: 2px solid currentColor;
-  outline-offset: 3px;
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
-/* --- Homepage: header ----------------------------------------------------- */
+/* ---------------------------------------------------------
+   The bar
+   --------------------------------------------------------- */
 
-.site-header {
-  padding: var(--page-pad);
-  padding-bottom: calc(var(--page-pad) * 0.75);
-}
-
-.site-title {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.site-title a {
-  text-decoration: none;
-}
-
-.collection-name {
-  margin: 0.375rem 0 0;
-  font-size: 0.8125rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-}
-
-/* --- Collection navigation ------------------------------------------------ */
-
-/* Links to the other collections, each with an optional small cover thumbnail.
-   Same tonal language as the grid: no colour, hover is an opacity dip. */
-.collection-nav {
-  margin-top: 1rem;
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
+  align-items: center;
+  gap: 32px;
+  height: var(--bar-h);
+  padding: 0 var(--gutter);
+  background: var(--bar-bg);
 }
 
-.collection-link {
+.bar__title {
+  font-size: var(--type);
+  font-weight: 700;          /* the only bold on the page */
+  letter-spacing: .085em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* With a single colour, hover is signalled by opacity alone. */
+.bar__title:hover,
+.bar__link:hover,
+.pager__step:hover,
+.panel__links a:hover { opacity: .55; }
+
+/* The <br> only takes effect on mobile. */
+.title-break { display: none; }
+
+/* Pushed right, so it sits with the pager rather than beside the title. */
+.bar__link {
+  margin-left: auto;
+  font-size: var(--type);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------
+   Prev / counter / Next — pinned to the right
+   --------------------------------------------------------- */
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: -12px;  /* let the last hit area hang into the gutter, so the
+                           arrow itself still lines up with the page margin */
+}
+
+.pager__step {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  justify-content: center;
+  gap: 8px;
+  /* Generous hit area at every breakpoint — 44px is the accessible minimum
+     for touch, and it makes the arrows easy to hit with a mouse too. */
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: var(--type);
+  letter-spacing: .1em;
   text-transform: uppercase;
-  text-decoration: none;
-  color: var(--fg-dim);
-  transition: color 200ms var(--ease), opacity 200ms var(--ease);
 }
 
-.collection-link img {
-  width: 3.25rem;
-  height: 4rem; /* the grid's 4:5 crop, in miniature */
-  object-fit: cover;
-  background: var(--tile-bg);
+.pager__arrow {
+  width: var(--arrow); height: var(--arrow);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-@media (hover: hover) {
-  .collection-link:hover {
-    color: var(--fg);
-  }
-
-  .collection-link:hover img {
-    opacity: 0.78;
-  }
+/* Add aria-disabled="true" to an end-of-set arrow. */
+.pager__step[aria-disabled="true"] {
+  opacity: .3;
+  pointer-events: none;
 }
 
-/* --- Homepage: grid ------------------------------------------------------- */
+.pager__count {
+  margin: 0;
+  min-width: 4.5ch;              /* stops the bar jittering as the number grows */
+  text-align: center;
+  font-size: var(--type);
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+}
 
-.grid {
+.pager__slash { margin: 0 .45em; opacity: .55; }
+
+/* ---------------------------------------------------------
+   The menu icon — three lines that fold into a cross
+   --------------------------------------------------------- */
+
+.nav-toggle {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.icon {
+  display: none;               /* revealed in the mobile block below */
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.icon__box {
+  position: relative;
+  display: block;
+  width: var(--icon-w);
+  height: var(--icon-h);
+}
+
+.icon__box i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform var(--speed) var(--ease), opacity var(--speed-fast) var(--ease);
+}
+
+.icon__box i:nth-child(1) { top: 0; }
+.icon__box i:nth-child(2) { top: calc(50% - .75px); }
+.icon__box i:nth-child(3) { bottom: 0; }
+
+/* Open: the outer two travel to the middle and cross, the third fades out.
+   Half the box height, less half a line, is exactly the centre line. */
+.nav-toggle:checked ~ .panel .icon__box i:nth-child(1) {
+  transform: translateY(calc(var(--icon-h) / 2 - .75px)) rotate(45deg);
+}
+.nav-toggle:checked ~ .panel .icon__box i:nth-child(2) { opacity: 0; }
+.nav-toggle:checked ~ .panel .icon__box i:nth-child(3) {
+  transform: translateY(calc(-1 * (var(--icon-h) / 2 - .75px))) rotate(-45deg);
+}
+
+/* The burger sits in the bar's flex row; the close icon is pinned to the
+   same coordinates inside the panel that covers it. */
+.burger { margin-left: -6px; }
+
+.panel__close {
+  position: absolute;
+  left: var(--icon-x);
+  top: var(--icon-y);
+}
+
+/* ---------------------------------------------------------
+   Slide-in panel + scrim
+   --------------------------------------------------------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(10, 11, 12, .45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--speed) var(--ease), visibility var(--speed) var(--ease);
+}
+
+.panel {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  width: min(80vw, 330px);
+  padding: calc(var(--icon-y) + var(--icon-size) + 30px) var(--gutter) var(--gutter);
+
+  background: var(--bar-bg);
+  border-right: 1px solid var(--rule);
+
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--speed) var(--ease), visibility var(--speed) var(--ease);
+}
+
+.nav-toggle:checked ~ .scrim { opacity: 1; visibility: visible; }
+.nav-toggle:checked ~ .panel { transform: none; visibility: visible; }
+
+/* Freeze the page behind the open panel. Needs :has(); where that is
+   missing the panel still works, the page underneath just still scrolls. */
+html:has(.nav-toggle:checked) { overflow: hidden; }
+
+.panel__links {
   list-style: none;
   margin: 0;
-  padding: var(--page-pad);
-  padding-top: 0;
+  padding: 0;
+}
 
-  display: grid;
-  /* Fluid column count: the browser fits as many columns as the viewport
-     allows, with no breakpoints involved. The 220px floor is the one real
-     tuning knob — it lands 1 column at 375px, 3 at 768px and 5 at 1440px.
-     Worth re-checking against real photographs on an actual phone.
-     min(220px, 100%) keeps a single column from overflowing very narrow
-     viewports, where 220px + padding would exceed the available width. */
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+.panel__links li + li { margin-top: 22px; }
+
+.panel__links a {
+  font-size: var(--type);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------
+   Demo stage — not part of the nav
+   --------------------------------------------------------- */
+
+/* ---------------------------------------------------------
+   The stage — fits one photograph, any shape
+
+   The frame is the viewport minus the bar minus the insets. The image is
+   told only its ceilings (100% of that frame in each axis) and keeps `auto`
+   on both dimensions, so the browser scales it by whichever axis runs out
+   first and derives the other from the file's own ratio. That is what makes
+   this work for every aspect ratio without a single per-image rule — and
+   why nothing is ever cropped or stretched: there is no `object-fit: cover`
+   and no fixed height anywhere in this block.
+   --------------------------------------------------------- */
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* min-height, not height: a long caption is allowed to make the page
+     scroll rather than being clipped. When it fits, this is identical. */
+  min-height: calc(100vh - var(--bar-h));
+  min-height: calc(100svh - var(--bar-h));   /* excludes mobile browser chrome */
+
+  /* The bar is part of the vertical rhythm, not separate from it. Nothing
+     above the photograph, one bar's height below it: a tall image is then
+     framed by two equal bands, the bar itself and the space under it. */
+  padding: 0 var(--inset-x) var(--bar-h);
+}
+
+/* The figure takes its width from the photograph, so the caption can align
+   to the image's left edge. That works because .plate's max-height is a
+   definite length: the browser transfers it through the image's aspect ratio
+   into a max-width, so `width: fit-content` here lands on exactly the width
+   the image will be drawn at — even for a tall image whose size is decided
+   by the height, not the width. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  gap: var(--cap-gap);
+}
+
+.plate {
+  display: block;
+  width: auto;
+  height: auto;
+  /* --nat-w/--nat-h are set on each img: the source file's real pixel
+     dimensions. Dividing by --dpr is what lets a big screen be used fully
+     without ever drawing the photograph beyond its own resolution. */
+  max-width: min(100%, calc(var(--nat-w) * 1px / var(--dpr)));
+  max-height: min(var(--frame-h), calc(var(--nat-h) * 1px / var(--dpr)));
+}
+
+/* A captioned image gives up a little height so that a short caption sits
+   on screen with it. Longer captions simply run on and the page scrolls. */
+.frame:has(.caption) .plate {
+  max-height: min(calc(var(--frame-h) - var(--cap-reserve)),
+                  calc(var(--nat-h) * 1px / var(--dpr)));
+}
+
+/* width:0 keeps the caption from having any say in how wide the figure is —
+   otherwise a long paragraph would widen it past the photograph and knock
+   the image off centre. min-width then fills it back out to the image's
+   width, or to a readable measure, whichever is narrower. */
+/* The photograph itself is the main control: its left half goes back, its
+   right half goes on. These sit on top of the image and stretch to it, so
+   they are always exactly as big as the picture, whatever its shape. They
+   are hidden from assistive tech and from the tab order on purpose — the
+   Prev/Next links in the bar are the real, announced controls, and these
+   would only be a duplicate pair. */
+.shot {
+  position: relative;
+  display: block;
+}
+
+/* Every photograph comes wrapped in <picture> for the AVIF and WebP sources,
+   and that element is inline by default — which would leave a baseline gap
+   beneath the image and upset the frame's width measurement. */
+.shot picture,
+.tile picture {
+  display: block;
+}
+
+.zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  cursor: pointer;
+}
+
+.zone--prev { left: 0; }
+.zone--next { right: 0; }
+
+.caption {
+  width: 0;
+  min-width: min(100%, var(--cap-w));
+  font-size: var(--type);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.caption p { margin: 0 0 .85em; }
+.caption p:last-child { margin-bottom: 0; }
+
+.prose { max-width: 46ch; }
+.prose h1 {
+  margin: 0 0 22px;
+  font-size: var(--type);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.prose p { margin: 0 0 16px; }
+.prose a { border-bottom: 1px solid currentColor; }
+
+/* ---------------------------------------------------------
+   The gallery
+
+   Two columns of pictures, each one filling the width of its column and
+   taking whatever height its own shape gives it. Multi-column layout does
+   the work: the browser balances the pictures across the columns and keeps
+   each one whole, which is the one job `break-inside` has here. Nothing
+   declares a height anywhere, so a panorama and a tall portrait sit in the
+   same column without either being cropped.
+   --------------------------------------------------------- */
+
+.gallery {
+  padding: 0 var(--gal-gutter) var(--bar-h);
+  columns: 2;
+  column-gap: var(--gal-gap);
 }
 
 .tile {
   display: block;
-  /* Uniform 4:5 portrait crop for every thumbnail regardless of the source
-     photo's own proportions. Deliberate trade-off: a clean, even grid at the
-     cost of not showing each photo's real framing until the detail page. */
-  aspect-ratio: 4 / 5;
-  background: var(--tile-bg);
-  overflow: hidden;
+  break-inside: avoid;      /* never split a photograph across columns */
+  margin-bottom: var(--gal-gap);
 }
 
 .tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 300ms var(--ease), transform 400ms var(--ease);
-}
-
-/* Hover/focus feedback has to be tonal rather than chromatic on a monochrome
-   site, so it is a small lift in scale plus a dip in opacity. Pointer query
-   keeps it off touch devices, where :hover sticks after a tap. */
-@media (hover: hover) {
-  .tile:hover img {
-    opacity: 0.78;
-    transform: scale(1.02);
-  }
-}
-
-.tile:focus-visible {
-  outline-offset: 2px;
-}
-
-/* --- Photo detail page ---------------------------------------------------- */
-
-/* Two rows: the control bar, then everything left over for the photograph.
-   The bar is a real row rather than a fixed overlay, so the space it takes is
-   space the photograph was never offered — nothing is ever drawn on top of the
-   picture, at any viewport size. */
-.photo-page {
-  background: var(--bg-photo);
-  /* 100vh first as the fallback, then 100dvh where supported. Without the
-     dynamic unit the image jumps or gets clipped on mobile as the address bar
-     shows and hides; without the static fallback, older browsers get nothing. */
-  height: 100vh;
-  height: 100dvh;
-  display: grid;
-  /* minmax(0, …) rather than a bare 1fr: a bare fr track keeps an automatic
-     minimum of its content, so the row would grow to fit the image instead of
-     the image shrinking to fit the row, and the percentage max-height below
-     would have no definite height to resolve against. */
-  grid-template-rows: auto minmax(0, 1fr);
-  overflow: hidden;
-}
-
-.photo-page img {
-  /* Letterboxed into the second row: the whole frame is always visible, scaled
-     to fit, centred, with the background filling whatever is left over. The
-     percentages resolve against the row, which is the viewport minus the bar. */
-  grid-row: 2;
-  justify-self: center;
-  align-self: center;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  display: block;
+  width: 100%;              /* fill the column; height follows the ratio */
   height: auto;
-  object-fit: contain;
 }
 
-/* --- Photo detail page: navigation ---------------------------------------- */
+.tile:hover { opacity: .8; }
 
-/* One row across the top: Index on the left, then the counter and the two
-   arrows grouped on the right. Every control sits in the same band, above the
-   photograph rather than on it, in the same order as the markup. */
-.photo-nav {
-  grid-row: 1;
-  /* Keep clear of notches and rounded corners. */
-  padding: max(0.375rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
-    0.375rem max(0.5rem, env(safe-area-inset-left));
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+/* =========================================================
+   Mobile
 
-/* The only thing separating the left anchor from the right-hand group. */
-.nav-index {
-  margin-right: auto;
-}
+   The switch is at 820px because that is where the desktop bar stops
+   fitting: at 14px the title, About and pager together need 792px of room,
+   so anything narrower gets the hamburger.
+   ========================================================= */
 
-.photo-nav a,
-.photo-nav .counter {
-  /* 40px touch target rather than the usual 44: these are a secondary route on
-     a phone, where the swipe gesture in photo.js is the primary one. */
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0 0.5rem;
-  color: var(--fg);
-  text-decoration: none;
-  transition: opacity 200ms var(--ease);
-}
-
-.photo-nav .counter {
-  color: var(--fg-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) {
-  .photo-nav a:hover {
-    opacity: 0.65;
+@media (max-width: 820px) {
+  :root {
+    --bar-h: 62px;
+    --gutter: 18px;
+    /* Matches the mobile .stage padding below: no top inset, half a bar
+       beneath the image. */
+    --frame-h: calc(100vh - var(--bar-h) * 1.5);
+    --frame-h: calc(100svh - var(--bar-h) * 1.5);
   }
+
+  .bar { gap: 14px; }
+
+  .icon { display: inline-flex; }
+
+  /* Two lines: "Martin McKenna" over "Photography". */
+  .bar__title {
+    line-height: 1.32;
+    letter-spacing: .075em;
+  }
+  .title-break { display: block; }
+
+  /* About & Contact lives in the panel on mobile, so the pager takes over
+     the job of holding the right-hand edge. */
+  .bar__link { display: none; }
+  .pager { margin-left: auto; }
+
+  /* Arrows only: no words, no counter. The arrows themselves stay exactly
+     the size they are on desktop — only the text around them goes. */
+  .pager__word,
+  .pager__count { display: none; }
+
+  .pager__step {
+    min-width: 46px;
+  }
+
+  /* Screen width is scarce, so the photograph runs edge to edge — no side
+     insets at all. What is left is a single gap beneath it, set to half the
+     bar height so the space under the image and the bar above it read as
+     one rhythm rather than two unrelated measurements. */
+  .stage {
+    padding: 0 0 calc(var(--bar-h) / 2);
+  }
+
+  /* One column: the pictures simply stack. */
+  .gallery { columns: 1; }
+
+  /* The prose page still wants its margins back. */
+  .stage:has(.prose) { padding: 0 var(--gutter) calc(var(--bar-h) / 2); }
+
+  .frame { max-width: 100%; }
+
+  /* Edge to edge, like the image above it. The text itself keeps the page
+     gutter so it is not set against the glass; --cap-pad: 0 removes that. */
+  .caption {
+    min-width: 100%;
+    padding: 0 var(--cap-pad, var(--gutter));
+  }
+
 }
 
-/* --- 404 ------------------------------------------------------------------ */
 
-.notice {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  gap: 1.25rem;
-  padding: var(--page-pad);
-  text-align: center;
-}
+/* =========================================================
+   View transitions
 
-.notice p {
-  margin: 0;
-  color: var(--fg-dim);
-}
+   Cross-document, so paging from one photograph to the next is a fade
+   rather than a hard cut. Chromium runs it; every other browser ignores
+   this block and navigates instantly, which is the intended degrade path
+   and needs no fallback code.
 
-.notice a {
-  justify-self: center;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--rule);
-  text-decoration: none;
-}
+   Each photograph carries its own view-transition-name (set inline on the
+   img). Because the names differ between the page being left and the page
+   being entered, the browser has no pair to match: it fades the outgoing
+   photograph out and the incoming one in, over the slower of the two
+   durations below, while the rest of the page cross-fades faster.
 
-/* --- View transitions ----------------------------------------------------- */
+   Giving every photograph the SAME name instead — say `photo` on all of
+   them — would make the browser morph one frame into the next, growing or
+   shrinking the box between the two aspect ratios. Worth trying.
+   ========================================================= */
 
-/* Cross-document transitions. Chromium runs the morph; every other browser
-   ignores this block and performs an ordinary instant navigation, which is the
-   intended degrade path and needs no extra code. */
 @view-transition {
   navigation: auto;
 }
 
-/* The photo's own group is what carries the morph — the shared
-   view-transition-name is set inline on the <img> in both documents. Note the
-   grid thumbnail is cropped (cover, 4:5) while the detail image is uncropped
-   (contain), so the browser interpolates between two differently-framed boxes:
-   it reads as a resize-and-reveal, with the cropped-off parts of the frame
-   coming into view partway through, rather than a clean match-cut. */
 ::view-transition-group(*) {
-  animation-duration: 340ms;
+  animation-duration: var(--speed-page);
   animation-timing-function: var(--ease);
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 220ms;
+  animation-duration: var(--speed-root);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -342,7 +579,9 @@ a {
     navigation: none;
   }
 
-  .tile img {
-    transition: none;
+  .panel,
+  .scrim,
+  .icon__box i {
+    transition-duration: 1ms;
   }
 }
