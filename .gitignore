@@ -1,0 +1,8 @@
+# Nothing here is authored by hand: the build wipes and regenerates what it
+# owns on every run. These are the stray files a desktop or an editor drops
+# into the directory, which --publish would otherwise sweep up with git add -A
+# and serve from the site root.
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
