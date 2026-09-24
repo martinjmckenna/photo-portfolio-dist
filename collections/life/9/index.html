@@ -9,13 +9,29 @@
 <link rel="preconnect" href="https://rsms.me/">
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
 <link rel="stylesheet" href="/assets/styles.css">
+
+<link rel="canonical" href="https://www.martinmckenna.photo/collections/life/9/">
+<meta property="og:site_name" content="Photographs">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.martinmckenna.photo/collections/life/9/">
+<meta property="og:title" content="Photograph 9 of 16 — Life">
+<meta property="og:description" content="Overhead: a knobbled celeriac root on a scratched, dark metal surface.">
+<meta property="og:image" content="https://www.martinmckenna.photo/img/p-037-1600.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1600">
+<meta property="og:image:alt" content="Overhead: a knobbled celeriac root on a scratched, dark metal surface.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "ImageObject", "contentUrl": "https://www.martinmckenna.photo/img/p-037-2448.jpg", "creator": {"@type": "Person", "name": "Martin McKenna"}, "creditText": "Martin McKenna", "description": "Overhead: a knobbled celeriac root on a scratched, dark metal surface."}
+</script>
 </head>
 <body class="photo-page">
-<input type="checkbox" id="nav-toggle" class="nav-toggle">
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu" aria-controls="site-menu">
 
 <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
 
-<nav class="panel" aria-label="Site menu">
+<nav class="panel" id="site-menu" aria-label="Site menu">
   <ul class="panel__links">
     <li><a href="/" aria-current="page">Life</a></li>
     <li><a href="/collections/10-friends/">10 Friends</a></li>
@@ -25,7 +41,7 @@
 </nav>
 
 <header class="bar">
-  <label for="nav-toggle" class="icon burger" aria-label="Open menu">
+  <label for="nav-toggle" class="icon burger">
     <span class="icon__box" aria-hidden="true"><svg class="lucide icon__glyph icon__glyph--menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></svg><svg class="lucide icon__glyph icon__glyph--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span>
   </label>
 
@@ -48,7 +64,30 @@
   </div>
 </header>
 
+<script>
+(function () {
+  var box = document.getElementById('nav-toggle');
+  var label = document.querySelector('label.burger');
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = label.className;
+  btn.setAttribute('aria-label', 'Menu');
+  btn.setAttribute('aria-controls', 'site-menu');
+  while (label.firstChild) btn.appendChild(label.firstChild);
+  label.replaceWith(btn);
+  box.tabIndex = -1;
+  box.setAttribute('aria-hidden', 'true');
+
+  function sync() { btn.setAttribute('aria-expanded', box.checked ? 'true' : 'false'); }
+  btn.addEventListener('click', function () { box.click(); });
+  box.addEventListener('change', sync);  // also fires when the scrim closes it
+  window.addEventListener('pageshow', sync);  // back/forward can restore it ticked
+  sync();
+})();
+</script>
+
 <main class="stage">
+  <h1 class="sr-only">Photograph 9 of 16 — Life</h1>
   <figure class="frame">
     <div class="shot">
       <picture>
@@ -71,5 +110,8 @@
 </main>
 
 <script src="/assets/photo.js" defer></script>
+<script type="speculationrules">
+{"prefetch": [{"eagerness": "immediate", "urls": ["/collections/life/8/", "/collections/life/10/"]}], "prerender": [{"eagerness": "immediate", "urls": ["/collections/life/10/"]}, {"eagerness": "moderate", "urls": ["/collections/life/8/"]}]}
+</script>
 </body>
 </html>

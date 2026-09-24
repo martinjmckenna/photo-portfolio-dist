@@ -9,13 +9,26 @@
 <link rel="preconnect" href="https://rsms.me/">
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
 <link rel="stylesheet" href="/assets/styles.css">
+
+<link rel="canonical" href="https://www.martinmckenna.photo/">
+<meta property="og:site_name" content="Photographs">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.martinmckenna.photo/">
+<meta property="og:title" content="Photographs">
+<meta property="og:description" content="Photographs of everyday life by Martin McKenna.">
+<meta property="og:image" content="https://www.martinmckenna.photo/img/p-029-1600.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1603">
+<meta property="og:image:alt" content="A tall vase of dried flowers — pink roses, bunny tails and dark seed heads — standing on a wooden sideboard against a sunlit net curtain.">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<input type="checkbox" id="nav-toggle" class="nav-toggle">
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu" aria-controls="site-menu">
 
 <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
 
-<nav class="panel" aria-label="Site menu">
+<nav class="panel" id="site-menu" aria-label="Site menu">
   <ul class="panel__links">
     <li><a href="/" aria-current="page">Life</a></li>
     <li><a href="/collections/10-friends/">10 Friends</a></li>
@@ -25,14 +38,37 @@
 </nav>
 
 <header class="bar">
-  <label for="nav-toggle" class="icon burger" aria-label="Open menu">
+  <label for="nav-toggle" class="icon burger">
     <span class="icon__box" aria-hidden="true"><svg class="lucide icon__glyph icon__glyph--menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></svg><svg class="lucide icon__glyph icon__glyph--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span>
   </label>
 
   <a class="bar__title nav-index" href="/">Martin McKenna<br class="title-break"> Photography</a>
 </header>
 
+<script>
+(function () {
+  var box = document.getElementById('nav-toggle');
+  var label = document.querySelector('label.burger');
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = label.className;
+  btn.setAttribute('aria-label', 'Menu');
+  btn.setAttribute('aria-controls', 'site-menu');
+  while (label.firstChild) btn.appendChild(label.firstChild);
+  label.replaceWith(btn);
+  box.tabIndex = -1;
+  box.setAttribute('aria-hidden', 'true');
+
+  function sync() { btn.setAttribute('aria-expanded', box.checked ? 'true' : 'false'); }
+  btn.addEventListener('click', function () { box.click(); });
+  box.addEventListener('change', sync);  // also fires when the scrim closes it
+  window.addEventListener('pageshow', sync);  // back/forward can restore it ticked
+  sync();
+})();
+</script>
+
 <main class="gallery">
+  <h1 class="sr-only">Life</h1>
   <a class="tile" id="p-029" href="/collections/life/1/">
     <picture>
       <source type="image/avif" sizes="(max-width: 820px) calc(100vw - 36px), calc(50vw - 60px)"
