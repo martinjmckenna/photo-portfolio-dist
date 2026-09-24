@@ -24,6 +24,25 @@
     if (link) window.location.href = link.href;
   }
 
+  /* While the visitor has pinched into the photograph, a tap or a drag is
+     them moving around inside it, not asking for the next one. Navigating
+     out from under them at that moment is hostile, so every gesture in this
+     file checks this first. Page zoom on a desktop browser does not move
+     visualViewport.scale, so this only ever reports a real pinch. */
+  function zoomedIn() {
+    return !!(window.visualViewport && window.visualViewport.scale > 1.05);
+  }
+
+  /* The two .zone halves laid over the picture are plain links, so a tap
+     while zoomed in would follow them. The swipe handler below has always
+     bowed out under zoom; these had not, which made the invisible half of
+     the image the one control that could still take you away mid-pinch. */
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    if (!el || typeof el.closest !== 'function') return;
+    if (el.closest('.zone') && zoomedIn()) e.preventDefault();
+  });
+
   /* --- Keyboard: the desktop equivalent of the swipe gestures below ------- */
 
   document.addEventListener('keydown', function (e) {
@@ -83,9 +102,9 @@
       if (!tracking) return;
       tracking = false;
 
-      // While the page is zoomed in, a horizontal drag is the visitor panning
-      // around the photo. Navigating away from under them would be hostile.
-      if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+      // A horizontal drag while zoomed in is the visitor panning around the
+      // photo, not flicking to the next one.
+      if (zoomedIn()) return;
 
       if (Date.now() - startedAt > TIME_LIMIT) return;
 

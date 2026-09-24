@@ -10,6 +10,13 @@
    ========================================================= */
 
 :root {
+  /* The page has a dark mode (see the prefers-color-scheme block below), so
+     tell the browser as much. Without this the UA only repaints what this
+     stylesheet names: scrollbars, the canvas painted before the stylesheet
+     arrives, and any native control stay in their light-mode colours against
+     a dark page. */
+  color-scheme: light dark;
+
   /* Inter is loaded from rsms.me (see the head macro). InterVariable is used
      wherever variable fonts are supported; the static Inter is the fallback.
      'liga'/'calt' are switched on explicitly — Chrome otherwise drops them. */
@@ -353,10 +360,6 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
 }
 
 /* ---------------------------------------------------------
-   Demo stage — not part of the nav
-   --------------------------------------------------------- */
-
-/* ---------------------------------------------------------
    The stage — fits one photograph, any shape
 
    The frame is the viewport minus the bar minus the insets. The image is
@@ -417,10 +420,6 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
                   calc(var(--nat-h) * 1px / var(--dpr)));
 }
 
-/* width:0 keeps the caption from having any say in how wide the figure is —
-   otherwise a long paragraph would widen it past the photograph and knock
-   the image off centre. min-width then fills it back out to the image's
-   width, or to a readable measure, whichever is narrower. */
 /* The photograph itself is the main control: its left half goes back, its
    right half goes on. These sit on top of the image and stretch to it, so
    they are always exactly as big as the picture, whatever its shape. They
@@ -451,6 +450,10 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
 .zone--prev { left: 0; }
 .zone--next { right: 0; }
 
+/* width:0 keeps the caption from having any say in how wide the figure is —
+   otherwise a long paragraph would widen it past the photograph and knock
+   the image off centre. min-width then fills it back out to the image's
+   width, or to a readable measure, whichever is narrower. */
 .caption {
   width: 0;
   min-width: min(100%, var(--cap-w));
@@ -572,14 +575,24 @@ html:has(.nav-toggle:checked) { overflow: hidden; }
    and needs no fallback code.
 
    Each photograph carries its own view-transition-name (set inline on the
-   img). Because the names differ between the page being left and the page
-   being entered, the browser has no pair to match: it fades the outgoing
-   photograph out and the incoming one in, over the slower of the two
-   durations below, while the rest of the page cross-fades faster.
+   img), derived from its stable id, so the SAME name appears on a
+   photograph's thumbnail in the gallery and on its full image. Which
+   transition you get therefore depends on where you are going:
 
-   Giving every photograph the SAME name instead — say `photo` on all of
-   them — would make the browser morph one frame into the next, growing or
-   shrinking the box between the two aspect ratios. Worth trying.
+   Gallery to photograph, or back, matches a pair — the name is on both
+   pages — so the browser morphs the one box into the other. That is what
+   makes a thumbnail appear to grow into the full image.
+
+   Photograph to photograph does not match: the outgoing page carries one
+   id and the incoming page another, so there is no pair and the browser
+   cross-fades instead, over the slower of the two durations below, while
+   the rest of the page fades faster.
+
+   Giving every photograph the same fixed name would make that second case
+   morph as well, growing or shrinking the box between the two aspect
+   ratios. It would also collapse the first case, since every thumbnail
+   would then claim the same name and a document may only use each name
+   once.
    ========================================================= */
 
 @view-transition {
